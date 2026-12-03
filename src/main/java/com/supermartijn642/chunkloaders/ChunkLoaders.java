@@ -35,7 +35,7 @@ import javax.annotation.Nullable;
 /**
  * Created 7/7/2020 by SuperMartijn642
  */
-@Mod(modid = "@mod_id@", name = "@mod_name@", version = "@mod_version@", dependencies = "required-after:supermartijn642corelib@@core_library_dependency@;required-after:supermartijn642configlib@@config_library_dependency@")
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.MOD_VERSION, dependencies = "required-after:supermartijn642corelib@" + Tags.CORE_LIBRARY_DEPENDENCY + ";required-after:supermartijn642configlib@" + Tags.CONFIG_LIBRARY_DEPENDENCY)
 public class ChunkLoaders {
 
     @CapabilityInject(ChunkLoadingCapability.class)
