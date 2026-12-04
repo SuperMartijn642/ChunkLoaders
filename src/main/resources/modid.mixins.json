@@ -4,12 +4,13 @@
   "package": "${mod_package}.${mixin_package}",
   "compatibilityLevel": "${mixin_compatibility_level}",
   "mixins": [
-    "KeyMappingCategoryMixin",
     "LevelMixin",
     "ServerChunkCacheMixin",
     "ServerLevelMixin"
   ],
-  "client": [],
+  "client": [
+    "KeyMappingCategoryMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
