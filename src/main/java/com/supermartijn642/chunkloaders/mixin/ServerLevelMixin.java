@@ -28,7 +28,7 @@ public class ServerLevelMixin {
         method = "<init>",
         at = @At("TAIL")
     )
-    private void constructor(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, boolean bl, long l, List<CustomSpawner> list, boolean bl2, CallbackInfo ci){
+    private void constructor(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, List<CustomSpawner> list, boolean bl, CallbackInfo ci){
         //noinspection DataFlowIssue
         ServerLevel level = (ServerLevel)(Object)this;
         ChunkLoadingCapabilitySaveData.init(level, ChunkLoadingCapability.get(level));

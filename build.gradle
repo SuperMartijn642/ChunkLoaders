@@ -1,12 +1,14 @@
 plugins {
-    id "com.supermartijn642.mod-dev.neoforge" version "1.1.0"
+    id "com.supermartijn642.mod-dev.neoforge" version "1.1.2"
 }
 
 dependencies {
     // Core library
-    implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
+//    implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
+    implementation "com.supermartijn642:supermartijn642corelib:1.1.27-neoforge-mc26.4"
     // Config library
-    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
+//    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
+    implementation "com.supermartijn642:supermartijn642configlib:1.1.8-neoforge-mc26.4"
 
     // Just Enough Items
 //    runtimeOnly "curse.maven:jei-238222:${just_enough_items_file}"

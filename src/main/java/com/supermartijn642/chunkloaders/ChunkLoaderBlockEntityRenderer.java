@@ -4,32 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.client.color.block.BlockTintSource;
+import com.supermartijn642.core.render.RenderUtils;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
-
-import java.util.List;
 
 /**
  * Created 8/18/2020 by SuperMartijn642
  */
 public class ChunkLoaderBlockEntityRenderer implements CustomBlockEntityRenderer<ChunkLoaderBlockEntity,ChunkLoaderBlockEntityRenderer.State> {
-
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private final Block block;
     private final boolean fullRotation;
@@ -50,12 +39,7 @@ public class ChunkLoaderBlockEntityRenderer implements CustomBlockEntityRenderer
         if(!state.hasBlockRenderState){
             BlockState blockState = this.block.defaultBlockState();
             BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(blockState);
-            List<BlockStateModelPart> parts = state.blockRenderState.setupModel(IDENTITY_MATRIX, model.hasMaterialFlag(BlockAndTintGetter.EMPTY, BlockPos.ZERO, blockState, BakedQuad.FLAG_TRANSLUCENT));
-            RANDOM_SOURCE.setSeed(blockState.getSeed(BlockPos.ZERO));
-            model.collectParts(BlockAndTintGetter.EMPTY, BlockPos.ZERO, blockState, RANDOM_SOURCE, parts);
-            IntList tintLayers = state.blockRenderState.tintLayers();
-            for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(blockState))
-                tintLayers.add(tintSource.colorInWorld(blockState, BlockAndTintGetter.EMPTY, BlockPos.ZERO));
+            RenderUtils.setupBlockModel(state.blockRenderState, model, BlockAndTintGetter.EMPTY, BlockPos.ZERO, blockState, blockState.getSeed(BlockPos.ZERO));
             state.hasBlockRenderState = true;
         }
     }
