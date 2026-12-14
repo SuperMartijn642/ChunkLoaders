@@ -2,7 +2,7 @@ package com.supermartijn642.chunkloaders.screen;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -18,7 +18,7 @@ public class ChunkImage {
     private final Level world;
     private final ChunkPos chunkPos;
     private final int yLevel;
-    private DynamicTexture texture;
+    private TextureResources texture;
 
     public ChunkImage(Level world, ChunkPos chunkPos, int yLevel){
         this.world = world;
@@ -27,9 +27,12 @@ public class ChunkImage {
     }
 
     public GpuTextureView getTexture(){
-        if(this.texture == null)
-            this.texture = new DynamicTexture(() -> "Chunk Loaders map tile", this.createImage());
-        return this.texture.getTextureView();
+        if(this.texture == null){
+            try(NativeImage image = this.createImage()){
+                this.texture = TextureResources.from2dImage(() -> "Chunk Loaders map tile", image);
+            }
+        }
+        return this.texture.textureView();
     }
 
     public void dispose(){
