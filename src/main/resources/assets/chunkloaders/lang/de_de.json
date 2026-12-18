@@ -1,0 +1,10 @@
+{
+  "chunkloaders.block.single_chunk_loader": "Einzel Chunk-Loader",
+  "chunkloaders.block.basic_chunk_loader": "Einfacher Chunk-Loader",
+  "chunkloaders.block.advanced_chunk_loader": "Fortgeschrittener Chunk-Loader",
+  "chunkloaders.block.ultimate_chunk_loader": "Ultimativer Chunk-Loader",
+  "chunkloaders.gui.loaded": "GELADEN",
+  "chunkloaders.gui.unloaded": "NICHT GELADEN",
+  "chunkloaders.chunk_loader.info.single": "Kann einen einzelnen Chunk geladen halten",
+  "chunkloaders.chunk_loader.info.multiple": "Kann bis zu %1$dx%1$d Chunks geladen halten"
+}
