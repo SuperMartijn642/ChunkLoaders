@@ -142,14 +142,21 @@ public class ChunkLoadingCapability {
 
         // Read loadedChunksPerPlayer
         NBTTagList loadedChunksPerPlayerTag = compound.getTagList("loadedChunksPerPlayer", Constants.NBT.TAG_COMPOUND);
+        int[] removedChunks = {0};
         Streams.stream(loadedChunksPerPlayerTag).map(NBTTagCompound.class::cast).forEach(
             playerTag -> {
                 UUID player = playerTag.getUniqueId("player");
                 Collection<ChunkPos> chunks = Streams.stream(playerTag.getTagList("chunks", Constants.NBT.TAG_COMPOUND)).map(NBTTagCompound.class::cast).map(tag -> new ChunkPos(tag.getInteger("chunkX"), tag.getInteger("chunkZ"))).collect(Collectors.toList());
-                this.loadedChunksPerPlayer.putIfAbsent(player, new HashSet<>());
-                this.loadedChunksPerPlayer.get(player).addAll(chunks);
+                Set<ChunkPos> available = this.availableChunksPerPlayer.get(player);
+                boolean active = PlayerActivityTracker.isPlayerActive(player);
                 for(ChunkPos chunk : chunks){
-                    if(PlayerActivityTracker.isPlayerActive(player)){
+                    // Skip chunks which are no longer in range of the player's chunk loaders
+                    if(available == null || !available.contains(chunk)){
+                        removedChunks[0]++;
+                        continue;
+                    }
+                    this.loadedChunksPerPlayer.computeIfAbsent(player, p -> new HashSet<>()).add(chunk);
+                    if(active){
                         this.activePlayersPerLoadedChunk.putIfAbsent(chunk, new HashSet<>());
                         this.activePlayersPerLoadedChunk.get(chunk).add(player);
                     }else{
@@ -159,5 +166,7 @@ public class ChunkLoadingCapability {
                 }
             }
         );
+        if(removedChunks[0] > 0)
+            ChunkLoaders.LOGGER.info("Removed {} loaded chunks which are no longer in range of their chunk loaders", removedChunks[0]);
     }
 }
