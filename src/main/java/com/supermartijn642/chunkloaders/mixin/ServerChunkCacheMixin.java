@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders.mixin;
 
+import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.capability.ChunkLoadingCapability;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +42,9 @@ public class ServerChunkCacheMixin {
         )
     )
     private void addChunkLoadedChunksForTicking(CallbackInfo ci){
+        if(!ChunkLoadersConfig.doRandomTicks.get())
+            return;
+
         // Put all chunks currently in the list into a set, so we can look them up quickly
         for(LevelChunk levelChunk : this.tickingChunks)
             this.tickingChunksSet.add(levelChunk.getPos());
