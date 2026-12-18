@@ -1,8 +1,8 @@
 {
-  "block.chunkloaders.single_chunk_loader": "Chunk-Loader Singolo",
-  "block.chunkloaders.basic_chunk_loader": "Chunk-Loader Base",
-  "block.chunkloaders.advanced_chunk_loader": "Chunk-Loader Avanzato",
-  "block.chunkloaders.ultimate_chunk_loader": "Chunk-Loader Definitivo",
+  "chunkloaders.block.single_chunk_loader": "Chunk-Loader Singolo",
+  "chunkloaders.block.basic_chunk_loader": "Chunk-Loader Base",
+  "chunkloaders.block.advanced_chunk_loader": "Chunk-Loader Avanzato",
+  "chunkloaders.block.ultimate_chunk_loader": "Chunk-Loader Definitivo",
   "chunkloaders.gui.loaded": "CARICATO",
   "chunkloaders.gui.unloaded": "NON CARICATO",
   "chunkloaders.chunk_loader.info.single": "Può caricare un singolo chunk",
