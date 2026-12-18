@@ -72,7 +72,7 @@ public class ChunkLoaderBlockEntity extends BaseBlockEntity {
         if(!this.level.isClientSide() && this.level.getServer() != null){
             BlockState state = this.getBlockState();
             this.level.getServer().schedule(new TickTask(1, () -> {
-                LevelChunk chunk = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(this.worldPosition.getX()), SectionPos.blockToSectionCoord(this.worldPosition.getY()));
+                LevelChunk chunk = this.level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(this.worldPosition.getX()), SectionPos.blockToSectionCoord(this.worldPosition.getZ()));
                 if(chunk != null && chunk.getBlockState(this.worldPosition).getBlock() != state.getBlock() && !(chunk.getBlockEntity(this.worldPosition) instanceof ChunkLoaderBlockEntity)){
                     if(this.hasOwner())
                         ChunkLoadingCapability.get(this.level).castServer().removeChunkLoader(this);
