@@ -142,7 +142,7 @@ public class LegacyChunkLoadingCapability {
             // Clear all tickets and reload the ones from the capability to naturally fix possible errors when the world is reloaded
             if(ChunkLoadersConfig.allowLegacyLoadedChunks.get()){
                 for(ChunkPos pos : this.chunks.keySet())
-                    this.world.getServer().addTickable(() -> this.world.setChunkForced(pos.x, pos.z, ChunkLoadersConfig.allowLegacyLoadedChunks.get()));
+                    this.world.setChunkForced(pos.x, pos.z, true);
             }
         }
     }
