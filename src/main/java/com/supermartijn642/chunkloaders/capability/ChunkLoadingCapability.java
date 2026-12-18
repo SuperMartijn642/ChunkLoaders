@@ -136,15 +136,22 @@ public class ChunkLoadingCapability {
 
         // Read loadedChunksPerPlayer
         ListTag loadedChunksPerPlayerTag = compound.getListOrEmpty("loadedChunksPerPlayer");
+        int[] removedChunks = {0};
         loadedChunksPerPlayerTag.stream().filter(CompoundTag.class::isInstance).map(CompoundTag.class::cast).forEach(
             playerTag -> {
                 //noinspection OptionalGetWithoutIsPresent
                 UUID player = UUIDUtil.uuidFromIntArray(playerTag.getIntArray("player").get());
                 Collection<ChunkPos> chunks = Arrays.stream(playerTag.getLongArray("chunks").orElseGet(() -> new long[0])).mapToObj(ChunkPos::unpack).toList();
-                this.loadedChunksPerPlayer.putIfAbsent(player, new HashSet<>());
-                this.loadedChunksPerPlayer.get(player).addAll(chunks);
+                Set<ChunkPos> available = this.availableChunksPerPlayer.get(player);
+                boolean active = PlayerActivityTracker.isPlayerActive(player);
                 for(ChunkPos chunk : chunks){
-                    if(PlayerActivityTracker.isPlayerActive(player)){
+                    // Skip chunks which are no longer in range of the player's chunk loaders
+                    if(available == null || !available.contains(chunk)){
+                        removedChunks[0]++;
+                        continue;
+                    }
+                    this.loadedChunksPerPlayer.computeIfAbsent(player, p -> new HashSet<>()).add(chunk);
+                    if(active){
                         this.activePlayersPerLoadedChunk.putIfAbsent(chunk, new HashSet<>());
                         this.activePlayersPerLoadedChunk.get(chunk).add(player);
                     }else{
@@ -154,5 +161,7 @@ public class ChunkLoadingCapability {
                 }
             }
         );
+        if(removedChunks[0] > 0)
+            ChunkLoaders.LOGGER.info("Removed {} loaded chunks which are no longer in range of their chunk loaders", removedChunks[0]);
     }
 }
