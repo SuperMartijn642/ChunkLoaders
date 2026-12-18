@@ -1,6 +1,7 @@
 package com.supermartijn642.chunkloaders.capability;
 
 import com.supermartijn642.chunkloaders.ChunkLoaders;
+import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.packet.PacketFullCapabilityData;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.math.ChunkPos;
@@ -90,7 +91,7 @@ public class ChunkLoadingEventHandler {
         ServerWorld world = (ServerWorld)e.world;
         ServerChunkProvider chunkProvider = world.getChunkSource();
         int tickSpeed = world.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-        if(tickSpeed > 0){
+        if(ChunkLoadersConfig.doRandomTicks.get() && tickSpeed > 0){
             for(ChunkPos pos : ChunkLoadingCapability.get(world).castServer().getChunksToBeTicked()){
                 if(noPlayersCloseForSpawning(chunkProvider.chunkMap, pos))
                     world.tickChunk(world.getChunk(pos.x, pos.z), tickSpeed);

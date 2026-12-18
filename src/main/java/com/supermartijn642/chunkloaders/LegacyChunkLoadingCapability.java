@@ -155,7 +155,7 @@ public class LegacyChunkLoadingCapability {
         ServerWorld world = (ServerWorld)e.world;
         ServerChunkProvider chunkProvider = world.getChunkSource();
         int tickSpeed = world.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-        if(tickSpeed > 0){
+        if(ChunkLoadersConfig.doRandomTicks.get() && tickSpeed > 0){
             world.getCapability(TRACKER_CAPABILITY).ifPresent(tracker -> {
                 for(ChunkPos pos : tracker.chunks.keySet()){
                     if(chunkProvider.chunkMap.getPlayers(pos, false).count() == 0)
