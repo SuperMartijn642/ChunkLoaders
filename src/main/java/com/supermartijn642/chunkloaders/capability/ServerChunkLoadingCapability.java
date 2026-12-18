@@ -186,11 +186,11 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
     }
 
     private void loadChunk(ChunkPos pos){
-        this.level.getServer().addTickable(() -> ((ServerWorld)this.level).setChunkForced(pos.x, pos.z, true));
+        ((ServerWorld)this.level).setChunkForced(pos.x, pos.z, true);
     }
 
     private void unloadChunk(ChunkPos pos){
-        this.level.getServer().addTickable(() -> ((ServerWorld)this.level).setChunkForced(pos.x, pos.z, false));
+        ((ServerWorld)this.level).setChunkForced(pos.x, pos.z, false);
     }
 
     public void onLoadLevel(){
