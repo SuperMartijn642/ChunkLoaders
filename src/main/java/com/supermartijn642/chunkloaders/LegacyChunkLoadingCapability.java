@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders;
 
+import com.supermartijn642.chunkloaders.capability.ChunkTickets;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -89,15 +90,16 @@ public class LegacyChunkLoadingCapability {
 
         private final WorldServer world;
         private final Map<ChunkPos,List<BlockPos>> chunks = new HashMap<>();
-        private ForgeChunkManager.Ticket ticket;
+        private final ChunkTickets tickets;
 
         public ChunkTracker(WorldServer world){
             this.world = world;
+            this.tickets = new ChunkTickets(world);
         }
 
         public ChunkTracker(){
             this.world = null;
-            this.ticket = null;
+            this.tickets = null;
         }
 
         public void remove(BlockPos loader){
@@ -109,7 +111,7 @@ public class LegacyChunkLoadingCapability {
 
             for(ChunkPos chunkPos : toBeRemoved){
                 this.chunks.remove(chunkPos);
-                ForgeChunkManager.unforceChunk(this.ticket, chunkPos);
+                this.tickets.unforceChunk(chunkPos);
             }
         }
 
@@ -151,10 +153,10 @@ public class LegacyChunkLoadingCapability {
         public void onLoadLevel(List<ForgeChunkManager.Ticket> tickets){
             // Clear all tickets and reload the ones from the capability to naturally fix possible errors when the world is reloaded
             tickets.forEach(ForgeChunkManager::releaseTicket);
-            this.ticket = ForgeChunkManager.requestTicket(ChunkLoaders.instance, this.world, ForgeChunkManager.Type.NORMAL);
+            this.tickets.releaseAll();
             if(ChunkLoadersConfig.allowLegacyLoadedChunks.get()){
                 for(ChunkPos pos : this.chunks.keySet())
-                    ForgeChunkManager.forceChunk(this.ticket, pos);
+                    this.tickets.forceChunk(pos);
             }
         }
     }

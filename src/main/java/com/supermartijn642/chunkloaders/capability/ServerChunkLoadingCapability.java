@@ -19,10 +19,11 @@ import java.util.*;
  */
 public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
 
-    private ForgeChunkManager.Ticket ticket;
+    private final ChunkTickets tickets;
 
     public ServerChunkLoadingCapability(World level){
         super(level);
+        this.tickets = new ChunkTickets(level);
     }
 
     public void addChunkLoader(ChunkLoaderBlockEntity entity){
@@ -183,20 +184,17 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
     }
 
     private void loadChunk(ChunkPos pos){
-        if(this.ticket == null)
-            this.ticket = ForgeChunkManager.requestTicket(ChunkLoaders.instance, this.level, ForgeChunkManager.Type.NORMAL);
-        ForgeChunkManager.forceChunk(this.ticket, pos);
+        this.tickets.forceChunk(pos);
     }
 
     private void unloadChunk(ChunkPos pos){
-        ForgeChunkManager.unforceChunk(this.ticket, pos);
+        this.tickets.unforceChunk(pos);
     }
 
     public void onLoadLevel(List<ForgeChunkManager.Ticket> tickets){
         // Clear all tickets and reload the ones from the capability to naturally fix possible errors when the world is reloaded
         tickets.forEach(ForgeChunkManager::releaseTicket);
-        if(this.ticket == null)
-            this.ticket = ForgeChunkManager.requestTicket(ChunkLoaders.instance, this.level, ForgeChunkManager.Type.NORMAL);
+        this.tickets.releaseAll();
         for(ChunkPos pos : this.activePlayersPerLoadedChunk.keySet())
             this.loadChunk(pos);
     }
