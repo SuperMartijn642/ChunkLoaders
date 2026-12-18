@@ -234,7 +234,8 @@ public class PlayerActivityTracker {
 
         @Override
         public int compareTo(ActiveTime other){
-            return Long.compare(this.lastActiveTime, other.lastActiveTime);
+            int result = Long.compare(this.lastActiveTime, other.lastActiveTime);
+            return result != 0 ? result : this.player.compareTo(other.player);
         }
     }
 }
