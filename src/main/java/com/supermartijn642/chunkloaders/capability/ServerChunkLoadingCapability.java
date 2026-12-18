@@ -4,6 +4,7 @@ import com.supermartijn642.chunkloaders.ChunkLoaderBlock;
 import com.supermartijn642.chunkloaders.ChunkLoaderBlockEntity;
 import com.supermartijn642.chunkloaders.ChunkLoaderType;
 import com.supermartijn642.chunkloaders.ChunkLoaders;
+import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.packet.*;
 import com.supermartijn642.core.network.BasePacket;
 import net.minecraft.core.BlockPos;
@@ -232,11 +233,12 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
     }
 
     private void loadChunk(ChunkPos pos){
-        ForgeChunkManager.forceChunk((ServerLevel)this.level, "chunkloaders", CHUNK_LOADER_GLOBAL_UUID, pos.x, pos.z, true, true);
+        ForgeChunkManager.forceChunk((ServerLevel)this.level, "chunkloaders", CHUNK_LOADER_GLOBAL_UUID, pos.x, pos.z, true, ChunkLoadersConfig.doRandomTicks.get());
     }
 
     private void unloadChunk(ChunkPos pos){
         ForgeChunkManager.forceChunk((ServerLevel)this.level, "chunkloaders", CHUNK_LOADER_GLOBAL_UUID, pos.x, pos.z, false, true);
+        ForgeChunkManager.forceChunk((ServerLevel)this.level, "chunkloaders", CHUNK_LOADER_GLOBAL_UUID, pos.x, pos.z, false, false);
     }
 
     public void onLoadLevel(ForgeChunkManager.TicketHelper ticketHelper){
