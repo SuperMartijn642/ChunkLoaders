@@ -14,6 +14,7 @@ import com.supermartijn642.core.gui.GuiGraphicsHelper;
 import com.supermartijn642.core.gui.widget.BaseWidget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
 import com.supermartijn642.core.gui.widget.premade.AbstractButtonWidget;
+import com.supermartijn642.core.util.playerprofile.PlayerProfileCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -139,14 +140,14 @@ public class ChunkGridCell extends BaseWidget {
             capability.getActivePlayersLoadingChunk(this.pos)
                 .stream()
                 .filter(uuid -> !canToggleChunk || !uuid.equals(this.player))
-                .map(PlayerRenderer::getPlayerUsername)
+                .map(PlayerProfileCache.get(true)::getUsername)
                 .filter(Objects::nonNull)
                 .map(name -> TextComponents.string(" " + name).color(ChatFormatting.GRAY).italic().get())
                 .forEach(tooltips::add);
             capability.getInactivePlayersLoadingChunk(this.pos)
                 .stream()
                 .filter(uuid -> !canToggleChunk || !uuid.equals(this.player))
-                .map(PlayerRenderer::getPlayerUsername)
+                .map(PlayerProfileCache.get(true)::getUsername)
                 .filter(Objects::nonNull)
                 .map(name -> TextComponents.string(" ").string(name).color(ChatFormatting.GRAY).italic().strikethrough().get())
                 .forEach(tooltips::add);
