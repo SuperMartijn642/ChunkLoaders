@@ -108,7 +108,8 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
         this.loadedChunksPerPlayer.putIfAbsent(player, new HashSet<>());
         this.loadedChunksPerPlayer.get(player).add(chunkPos);
 
-        this.loadChunk(chunkPos);
+        if(active)
+            this.loadChunk(chunkPos);
 
         this.sendToAllPlayers(new PackedStartLoadingChunk(player, chunkPos, active));
     }
@@ -126,7 +127,7 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
             if(players.isEmpty())
                 this.activePlayersPerLoadedChunk.remove(chunkPos);
         }
-        if((inactivePlayer == null || inactivePlayer.isEmpty()) && (players == null || players.isEmpty()))
+        if(players == null || players.isEmpty())
             this.unloadChunk(chunkPos);
         Set<ChunkPos> loadedChunksPerPlayer = this.loadedChunksPerPlayer.get(player);
         if(loadedChunksPerPlayer != null){
