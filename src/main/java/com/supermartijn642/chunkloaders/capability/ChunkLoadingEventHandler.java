@@ -1,6 +1,7 @@
 package com.supermartijn642.chunkloaders.capability;
 
 import com.supermartijn642.chunkloaders.ChunkLoaders;
+import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.packet.PacketFullCapabilityData;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -64,7 +65,7 @@ public class ChunkLoadingEventHandler {
 
         WorldServer world = (WorldServer)e.world;
         int tickSpeed = world.getGameRules().getInt("randomTickSpeed");
-        if(tickSpeed > 0){
+        if(ChunkLoadersConfig.doRandomTicks.get() && tickSpeed > 0){
             loop:
             for(ChunkPos pos : ChunkLoadingCapability.get(world).castServer().getChunksToBeTicked()){
                 for(int i = 0; i < world.playerEntities.size(); ++i){

@@ -169,7 +169,7 @@ public class LegacyChunkLoadingCapability {
         WorldServer world = (WorldServer)e.world;
         int tickSpeed = world.getGameRules().getInt("randomTickSpeed");
         ChunkTracker tracker = world.getCapability(TRACKER_CAPABILITY, null);
-        if(tickSpeed > 0 && tracker != null){
+        if(ChunkLoadersConfig.doRandomTicks.get() && tickSpeed > 0 && tracker != null){
             loop:
             for(ChunkPos pos : tracker.chunks.keySet()){
                 for(int i = 0; i < world.playerEntities.size(); ++i){
