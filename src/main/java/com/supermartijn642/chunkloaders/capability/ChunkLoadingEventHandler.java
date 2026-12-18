@@ -10,6 +10,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
@@ -46,6 +47,14 @@ public class ChunkLoadingEventHandler {
 
         ChunkLoadingCapability capability = ChunkLoadingCapability.get(e.player.getEntityWorld());
         ChunkLoaders.CHANNEL.sendToPlayer(e.player, new PacketFullCapabilityData(capability.castServer().writeClientInfo()));
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load e){
+        if(e.getWorld().isRemote)
+            return;
+
+        ChunkLoadingCapability.get(e.getWorld()).castServer().onChunkLoad(e.getChunk());
     }
 
     @SubscribeEvent
