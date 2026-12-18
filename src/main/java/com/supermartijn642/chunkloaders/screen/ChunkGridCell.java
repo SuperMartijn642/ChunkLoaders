@@ -94,29 +94,29 @@ public class ChunkGridCell extends BaseWidget {
 
         // Top
         if(!shouldConnect.apply(0, -1))
-            graphics.submitRectangle(this.x, this.y, this.width, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x, this.y, this.width, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Right
         if(!shouldConnect.apply(1, 0))
-            graphics.submitRectangle(this.x + this.width - 1, this.y, 1, this.height, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x + this.width - 1, this.y, 1, this.height, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Bottom
         if(!shouldConnect.apply(0, 1))
-            graphics.submitRectangle(this.x, this.y + this.height - 1, this.width, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x, this.y + this.height - 1, this.width, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Left
         if(!shouldConnect.apply(-1, 0))
-            graphics.submitRectangle(this.x, this.y, 1, this.height, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x, this.y, 1, this.height, p -> p.color(redBorder, greenBorder, blueBorder, 255));
 
         // Top-left
         if(shouldConnect.apply(0, -1) && shouldConnect.apply(-1, 0) && !shouldConnect.apply(-1, -1))
-            graphics.submitRectangle(this.x, this.y, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x, this.y, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Top-right
         if(shouldConnect.apply(0, -1) && shouldConnect.apply(1, 0) && !shouldConnect.apply(1, -1))
-            graphics.submitRectangle(this.x + this.width - 1, this.y, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x + this.width - 1, this.y, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Bottom-left
         if(shouldConnect.apply(0, 1) && shouldConnect.apply(-1, 0) && !shouldConnect.apply(-1, 1))
-            graphics.submitRectangle(this.x, this.y + this.height - 1, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x, this.y + this.height - 1, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
         // Bottom-right
         if(shouldConnect.apply(0, 1) && shouldConnect.apply(1, 0) && !shouldConnect.apply(1, 1))
-            graphics.submitRectangle(this.x + this.width - 1, this.y + this.height - 1, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 1));
+            graphics.submitRectangle(this.x + this.width - 1, this.y + this.height - 1, 1, 1, p -> p.color(redBorder, greenBorder, blueBorder, 255));
     }
 
     @Override
