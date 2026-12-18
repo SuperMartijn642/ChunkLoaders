@@ -98,7 +98,7 @@ public class LegacyChunkLoadingCapability {
 
             for(ChunkPos chunkPos : toBeRemoved){
                 this.chunks.remove(chunkPos);
-                this.world.setChunkForced(chunkPos.x, chunkPos.z, false);
+                ForgeChunkManager.forceChunk(this.world, "chunkloaders", LEGACY_GLOBAL_UUID, chunkPos.x, chunkPos.z, false, true);
             }
         }
 
@@ -126,7 +126,7 @@ public class LegacyChunkLoadingCapability {
 
                 this.chunks.put(chunk, blockList);
                 if(!key.endsWith(";old"))
-                    this.world.getServer().addTickable(() -> this.world.setChunkForced(chunk.x, chunk.z, false));
+                    this.world.setChunkForced(chunk.x, chunk.z, false);
             }
         }
 
