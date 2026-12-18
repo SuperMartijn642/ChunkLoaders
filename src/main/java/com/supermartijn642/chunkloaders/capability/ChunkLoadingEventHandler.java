@@ -5,12 +5,14 @@ import com.supermartijn642.chunkloaders.packet.PacketFullCapabilityData;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.server.ChunkManager;
 import net.minecraft.world.server.ServerChunkProvider;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
@@ -66,6 +68,18 @@ public class ChunkLoadingEventHandler {
     public static void onServerStarting(FMLServerStartingEvent e){
         for(DimensionType type : DimensionType.getAllTypes())
             ChunkLoadingCapability.get(e.getServer().getLevel(type)).castServer().onLoadLevel();
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load e){
+        if(!(e.getChunk() instanceof Chunk))
+            return;
+
+        Chunk chunk = (Chunk)e.getChunk();
+        if(chunk.getLevel().isClientSide())
+            return;
+
+        ChunkLoadingCapability.get(chunk.getLevel()).castServer().onChunkLoad(chunk);
     }
 
     @SubscribeEvent
