@@ -19,7 +19,7 @@
   "chunkloaders.gui.speech.chunk.not_loaded": "Not loaded",
   "chunkloaders.gui.disabled": "The chunk loader map is disabled on this server",
   "chunkloaders.inactivity.header": "[Chunk Loaders]",
-  "chunkloaders.inactivity.notification": "%s Your chunk loaders were disabled after you were offline for %s. They are now active again.",
+  "chunkloaders.inactivity.notification": "%s Your chunk loaders were disabled after you were offline for more than %s. They are now active again.",
   "chunkloaders.inactivity.days": "%s days",
   "chunkloaders.inactivity.hours": "%s hours",
   "chunkloaders.inactivity.minutes": "%s minutes",
