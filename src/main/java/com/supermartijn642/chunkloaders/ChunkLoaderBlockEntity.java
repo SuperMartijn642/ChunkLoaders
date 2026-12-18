@@ -71,7 +71,7 @@ public class ChunkLoaderBlockEntity extends BaseBlockEntity {
         if(!this.world.isRemote && this.world.getMinecraftServer() != null){
             IBlockState state = this.getBlockState();
             this.world.getMinecraftServer().addScheduledTask(() -> {
-                Chunk chunk = this.world.getChunkProvider().getLoadedChunk(this.pos.getX() >> 4, this.pos.getY() >> 4);
+                Chunk chunk = this.world.getChunkProvider().getLoadedChunk(this.pos.getX() >> 4, this.pos.getZ() >> 4);
                 if(chunk != null && chunk.getBlockState(this.pos).getBlock() != state.getBlock() && !(chunk.getTileEntity(this.pos, Chunk.EnumCreateEntityType.CHECK) instanceof ChunkLoaderBlockEntity)){
                     if(this.hasOwner())
                         ChunkLoadingCapability.get(this.world).castServer().removeChunkLoader(this);
