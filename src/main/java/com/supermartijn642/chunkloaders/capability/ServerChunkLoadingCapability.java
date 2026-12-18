@@ -198,6 +198,13 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
         // Clear all tickets and reload the ones from the capability to naturally fix possible errors when the world is reloaded
         for(ChunkPos pos : this.activePlayersPerLoadedChunk.keySet())
             this.loadChunk(pos);
+
+        // Release the forced chunks which were dropped whilst reading, unless another player still loads them
+        for(ChunkPos pos : this.removedChunks){
+            if(!this.activePlayersPerLoadedChunk.containsKey(pos))
+                this.unloadChunk(pos);
+        }
+        this.removedChunks.clear();
     }
 
     private void sendToAllPlayers(BasePacket packet){
