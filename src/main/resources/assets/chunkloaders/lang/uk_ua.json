@@ -17,7 +17,6 @@
   "chunkloaders.block.ultimate_chunk_loader": "Ультимативний завантажувач чанків",
   "chunkloaders.gui.loaded_chunks.count_max": "%1$s / %2$s",
   "chunkloaders.keys.open_screen": "Переглянути завантажені чанки",
-  "chunkloaders": "Провантажувач чанів",
   "chunkloaders.block.basic_chunk_loader": "Базовий провантажувач чанків",
   "chunkloaders.gui.chunk.available": "Натисніть щоб провантажувати",
   "chunkloaders.block.advanced_chunk_loader": "Просунутий провантажувач чанків",
