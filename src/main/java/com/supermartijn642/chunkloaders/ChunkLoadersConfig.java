@@ -34,7 +34,7 @@ public class ChunkLoadersConfig {
         basicChunkLoaderRadius = builder.comment("In what radius should the Basic Chunk Loader be able to load chunks?").define("basicChunkLoaderRadius", 2, 1, 6);
         advancedChunkLoaderRadius = builder.comment("In what radius should the Advanced Chunk Loader be able to load chunks?").define("advancedChunkLoaderRadius", 3, 1, 6);
         ultimateChunkLoaderRadius = builder.comment("In what radius should the Ultimate Chunk Loader be able to load chunks?").define("ultimateChunkLoaderRadius", 4, 1, 6);
-        doRandomTicks = builder.comment("Should chunk loaders do random ticks in loaded chunks?").define("doRandomTicks", true);
+        doRandomTicks = builder.comment("Should chunk loaders do random ticks and mob spawning in loaded chunks? Applies after a world reload").define("doRandomTicks", true);
         builder.pop();
         builder.build();
     }
