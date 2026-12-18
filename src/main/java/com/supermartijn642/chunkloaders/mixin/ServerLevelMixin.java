@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders.mixin;
 
+import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.capability.ChunkLoadingCapability;
 import com.supermartijn642.chunkloaders.capability.ChunkLoadingCapabilitySaveData;
 import com.supermartijn642.chunkloaders.capability.PlayerActivityTracker;
@@ -7,8 +8,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -56,5 +59,23 @@ public class ServerLevelMixin {
     private boolean tick(boolean shouldTick){
         //noinspection DataFlowIssue
         return shouldTick || !ChunkLoadingCapability.get((ServerLevel)(Object)this).castServer().getChunksToBeTicked().isEmpty();
+    }
+
+    @Inject(
+        method = "tickChunk(Lnet/minecraft/world/level/chunk/LevelChunk;I)V",
+        at = @At("HEAD"),
+        cancellable = true
+    )
+    private void tickChunk(LevelChunk chunk, int tickSpeed, CallbackInfo ci){
+        if(!ChunkLoadersConfig.doRandomTicks.get()){
+            //noinspection DataFlowIssue
+            ServerLevel level = (ServerLevel)(Object)this;
+            ChunkPos pos = chunk.getPos();
+            // Only skip chunks which would not be random ticked without chunk loaders
+            if(ChunkLoadingCapability.get(level).castServer().getChunksToBeTicked().contains(pos)
+                && !level.anyPlayerCloseEnoughForSpawning(pos)
+                && !level.getForceLoadedChunks().contains(pos.pack()))
+                ci.cancel();
+        }
     }
 }
