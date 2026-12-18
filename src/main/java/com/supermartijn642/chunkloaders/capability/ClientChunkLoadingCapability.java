@@ -69,17 +69,17 @@ public class ClientChunkLoadingCapability extends ChunkLoadingCapability {
                         }
                     }
 
-                    Set<UUID> inactivePlayer = this.inactivePlayersPerLoadedChunk.get(chunkPos);
+                    Set<UUID> inactivePlayer = this.inactivePlayersPerLoadedChunk.get(otherChunk);
                     if(inactivePlayer != null){
                         inactivePlayer.remove(owner);
                         if(inactivePlayer.isEmpty())
-                            this.inactivePlayersPerLoadedChunk.remove(chunkPos);
+                            this.inactivePlayersPerLoadedChunk.remove(otherChunk);
                     }
-                    Set<UUID> players = this.activePlayersPerLoadedChunk.get(chunkPos);
+                    Set<UUID> players = this.activePlayersPerLoadedChunk.get(otherChunk);
                     if(players != null){
                         players.remove(owner);
                         if(players.isEmpty())
-                            this.activePlayersPerLoadedChunk.remove(chunkPos);
+                            this.activePlayersPerLoadedChunk.remove(otherChunk);
                     }
 
                     if(loadedChunksPerPlayer != null)
