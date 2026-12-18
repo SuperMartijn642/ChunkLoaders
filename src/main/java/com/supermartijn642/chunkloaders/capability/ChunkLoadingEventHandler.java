@@ -3,9 +3,11 @@ package com.supermartijn642.chunkloaders.capability;
 import com.supermartijn642.chunkloaders.ChunkLoaders;
 import com.supermartijn642.chunkloaders.packet.PacketFullCapabilityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 
 /**
  * Created 26/06/2022 by SuperMartijn642
@@ -38,5 +40,13 @@ public class ChunkLoadingEventHandler {
 
         ChunkLoadingCapability capability = ChunkLoadingCapability.get(((ServerPlayer)e.getEntity()).level());
         ChunkLoaders.CHANNEL.sendToPlayer(e.getEntity(), new PacketFullCapabilityData(capability.castServer().writeClientInfo()));
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load e){
+        if(e.getLevel().isClientSide() || !(e.getChunk() instanceof LevelChunk chunk))
+            return;
+
+        ChunkLoadingCapability.get(chunk.getLevel()).castServer().onChunkLoad(chunk);
     }
 }
