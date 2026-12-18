@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders.capability;
 
+import com.supermartijn642.chunkloaders.ChunkLoaderBlock;
 import com.supermartijn642.chunkloaders.ChunkLoaderBlockEntity;
 import com.supermartijn642.chunkloaders.ChunkLoaderType;
 import com.supermartijn642.chunkloaders.ChunkLoaders;
@@ -8,10 +9,12 @@ import com.supermartijn642.core.network.BasePacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.*;
 
@@ -51,31 +54,43 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
     }
 
     public void removeChunkLoader(ChunkLoaderBlockEntity entity){
-        BlockPos pos = entity.getBlockPos();
+        this.removeChunkLoader(entity.getBlockPos());
+    }
+
+    public void removeChunkLoader(BlockPos pos){
+        ChunkLoaderCache cache = this.chunkLoaderCacheMap.get(pos);
+        if(cache == null)
+            return;
+
         ChunkPos chunkPos = new ChunkPos(pos);
         Set<BlockPos> chunkLoadersPerChunk = this.chunkLoadersPerChunk.get(chunkPos);
         if(chunkLoadersPerChunk != null && chunkLoadersPerChunk.contains(pos)){
             chunkLoadersPerChunk.remove(pos);
             if(chunkLoadersPerChunk.isEmpty())
                 this.chunkLoadersPerChunk.remove(chunkPos);
-            UUID owner = entity.getOwner();
+            UUID owner = cache.owner;
             Set<BlockPos> chunkLoadersPerPlayer = this.chunkLoadersPerPlayer.get(owner);
-            chunkLoadersPerPlayer.remove(pos);
-            if(chunkLoadersPerPlayer.isEmpty())
-                this.chunkLoadersPerPlayer.remove(owner);
+            if(chunkLoadersPerPlayer != null){
+                chunkLoadersPerPlayer.remove(pos);
+                if(chunkLoadersPerPlayer.isEmpty())
+                    this.chunkLoadersPerPlayer.remove(owner);
+            }
             this.chunkLoaderCacheMap.remove(pos);
 
             Set<ChunkPos> loadedChunksPerPlayer = this.loadedChunksPerPlayer.get(owner);
             Set<ChunkPos> availableChunksPerPlayer = this.availableChunksPerPlayer.get(owner);
-            int radius = entity.getChunkLoaderType().getRange();
+            int radius = cache.chunkLoaderType.getRange();
             for(int x = -radius + 1; x < radius; x++){
                 loop:
                 for(int z = -radius + 1; z < radius; z++){
                     ChunkPos otherChunk = new ChunkPos(chunkPos.x + x, chunkPos.z + z);
                     if(this.chunkLoadersPerPlayer.containsKey(owner)){
                         for(BlockPos chunkLoaderPos : this.chunkLoadersPerPlayer.get(owner)){
+                            ChunkLoaderCache otherCache = this.chunkLoaderCacheMap.get(chunkLoaderPos);
+                            if(otherCache == null)
+                                continue;
                             int chunkLoaderChunkX = chunkLoaderPos.getX() >> 4, chunkLoaderChunkZ = chunkLoaderPos.getZ() >> 4;
-                            ChunkLoaderType type = this.chunkLoaderCacheMap.get(chunkLoaderPos).chunkLoaderType;
+                            ChunkLoaderType type = otherCache.chunkLoaderType;
                             if(Math.abs(chunkLoaderChunkX - otherChunk.x) < type.getRange() && Math.abs(chunkLoaderChunkZ - otherChunk.z) < type.getRange())
                                 continue loop;
                         }
@@ -83,14 +98,46 @@ public class ServerChunkLoadingCapability extends ChunkLoadingCapability {
 
                     if(loadedChunksPerPlayer != null && loadedChunksPerPlayer.contains(otherChunk))
                         this.stopLoadingChunk(owner, otherChunk);
-                    availableChunksPerPlayer.remove(otherChunk);
+                    if(availableChunksPerPlayer != null)
+                        availableChunksPerPlayer.remove(otherChunk);
                 }
             }
-            if(availableChunksPerPlayer.isEmpty())
+            if(availableChunksPerPlayer != null && availableChunksPerPlayer.isEmpty())
                 this.availableChunksPerPlayer.remove(owner);
 
-            this.sendToAllPlayers(new PackedChunkLoaderRemoved(pos, owner, entity.getChunkLoaderType()));
+            this.sendToAllPlayers(new PackedChunkLoaderRemoved(pos, owner, cache.chunkLoaderType));
         }
+    }
+
+    public void onChunkLoad(LevelChunk chunk){
+        Set<BlockPos> chunkLoaders = this.chunkLoadersPerChunk.get(chunk.getPos());
+        if(chunkLoaders == null)
+            return;
+
+        // Find chunk loaders whose block is gone
+        List<BlockPos> removedChunkLoaders = null;
+        for(BlockPos pos : chunkLoaders){
+            if(!(chunk.getBlockState(pos).getBlock() instanceof ChunkLoaderBlock)){
+                if(removedChunkLoaders == null)
+                    removedChunkLoaders = new ArrayList<>();
+                removedChunkLoaders.add(pos);
+            }
+        }
+        if(removedChunkLoaders == null || this.level.getServer() == null)
+            return;
+
+        // Remove them a tick later, as chunks may be loaded whilst the loaded chunks are being iterated
+        ChunkPos chunkPos = chunk.getPos();
+        List<BlockPos> positions = removedChunkLoaders;
+        this.level.getServer().tell(new TickTask(1, () -> {
+            LevelChunk loadedChunk = this.level.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
+            if(loadedChunk == null)
+                return;
+            for(BlockPos pos : positions){
+                if(!(loadedChunk.getBlockState(pos).getBlock() instanceof ChunkLoaderBlock))
+                    this.removeChunkLoader(pos);
+            }
+        }));
     }
 
     public void startLoadingChunk(UUID player, ChunkPos chunkPos){
