@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 
 /**
  * Created 26/06/2022 by SuperMartijn642
@@ -38,5 +39,13 @@ public class ChunkLoadingEventHandler {
 
         ChunkLoadingCapability capability = ChunkLoadingCapability.get(((ServerPlayer)e.getEntity()).level());
         ChunkLoaders.CHANNEL.sendToPlayer(e.getEntity(), new PacketFullCapabilityData(capability.castServer().writeClientInfo()));
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load e){
+        if(e.getLevel().isClientSide())
+            return;
+
+        ChunkLoadingCapability.get(e.getChunk().getLevel()).castServer().onChunkLoad(e.getChunk());
     }
 }
