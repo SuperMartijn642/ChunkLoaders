@@ -7,6 +7,7 @@ import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.GuiGraphicsHelper;
 import com.supermartijn642.core.gui.widget.BaseWidget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
+import com.supermartijn642.core.util.playerprofile.PlayerProfileCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
@@ -24,6 +25,7 @@ public class ChunkLoaderScreen extends BaseWidget {
     private final int mapWidth, mapHeight;
 
     private ChunkGrid grid;
+    private String chunkLoaderOwnerName;
 
     public ChunkLoaderScreen(ChunkPos centerPos, UUID chunkLoaderOwner, int mapYLevel, int mapWidth, int mapHeight){
         super(0, 0, 14 + mapWidth * 18, 14 + mapHeight * 18);
@@ -51,8 +53,9 @@ public class ChunkLoaderScreen extends BaseWidget {
     @Override
     public void renderBackground(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
         // Side panel
-        String username = PlayerRenderer.getPlayerUsername(this.chunkLoaderOwner);
-        int usernameWidth = username == null ? 0 : ClientUtils.getFontRenderer().width(TextComponents.string(username).color(ChatFormatting.WHITE).get());
+        if(this.chunkLoaderOwnerName == null)
+            this.chunkLoaderOwnerName = PlayerProfileCache.get(true).getUsername(this.chunkLoaderOwner);
+        int usernameWidth = this.chunkLoaderOwnerName == null ? 0 : ClientUtils.getFontRenderer().width(TextComponents.string(this.chunkLoaderOwnerName).color(ChatFormatting.WHITE).get());
         int ownerHintWidth = ClientUtils.getFontRenderer().width(TextComponents.translation("chunkloaders.gui.owner").get());
         int loadedChunksHintWidth = ClientUtils.getFontRenderer().width(TextComponents.translation("chunkloaders.gui.loaded_chunks").get());
         int sidePanelWidth = 22 + Math.max(39 + usernameWidth, Math.max(ownerHintWidth, loadedChunksHintWidth));
@@ -71,10 +74,9 @@ public class ChunkLoaderScreen extends BaseWidget {
         float panelX = this.width, panelY = this.height / 2f - 30;
         // Owner
         graphics.submitText(TextComponents.translation("chunkloaders.gui.owner").get(), panelX + 5, panelY + 7);
-        PlayerRenderer.renderPlayerHead(this.chunkLoaderOwner, graphics, (int)panelX + 5, (int)panelY + 18, 12, 12);
-        String username = PlayerRenderer.getPlayerUsername(this.chunkLoaderOwner);
-        if(username != null)
-            graphics.submitText(TextComponents.string(username).color(ChatFormatting.WHITE).get(), panelX + 21, panelY + 20, p -> p.shadow());
+        graphics.submitPlayerHead(this.chunkLoaderOwner, (int)panelX + 5, (int)panelY + 18, 12, 12, true);
+        if(this.chunkLoaderOwnerName != null)
+            graphics.submitText(TextComponents.string(this.chunkLoaderOwnerName).color(ChatFormatting.WHITE).get(), panelX + 21, panelY + 20, p -> p.shadow());
         // Loaded chunks
         graphics.submitText(TextComponents.translation("chunkloaders.gui.loaded_chunks").get(), panelX + 5, panelY + 33);
         int loadedCount = ChunkLoadingCapability.get(ClientUtils.getWorld()).getChunksLoadedByPlayer(this.chunkLoaderOwner).size();
