@@ -99,6 +99,7 @@ public class LegacyChunkLoadingCapability {
             for(ChunkPos chunkPos : toBeRemoved){
                 this.chunks.remove(chunkPos);
                 ForgeChunkManager.forceChunk(this.world, "chunkloaders", LEGACY_GLOBAL_UUID, chunkPos.x, chunkPos.z, false, true);
+                ForgeChunkManager.forceChunk(this.world, "chunkloaders", LEGACY_GLOBAL_UUID, chunkPos.x, chunkPos.z, false, false);
             }
         }
 
@@ -135,7 +136,7 @@ public class LegacyChunkLoadingCapability {
             ticketHelper.removeAllTickets(LEGACY_GLOBAL_UUID);
             if(ChunkLoadersConfig.allowLegacyLoadedChunks.get()){
                 for(ChunkPos pos : this.chunks.keySet())
-                    ForgeChunkManager.forceChunk(this.world, "chunkloaders", LEGACY_GLOBAL_UUID, pos.x, pos.z, true, true);
+                    ForgeChunkManager.forceChunk(this.world, "chunkloaders", LEGACY_GLOBAL_UUID, pos.x, pos.z, true, ChunkLoadersConfig.doRandomTicks.get());
             }
         }
     }
