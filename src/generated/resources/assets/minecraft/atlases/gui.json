@@ -7,6 +7,10 @@
     {
       "type": "minecraft:single",
       "resource": "chunkloaders:gui/cell_overlay"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "chunkloaders:gui/player_arrow"
     }
   ]
 }
