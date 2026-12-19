@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders.screen;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.supermartijn642.chunkloaders.ChunkLoadersConfig;
 import com.supermartijn642.chunkloaders.capability.ChunkLoadingCapability;
 import com.supermartijn642.core.ClientUtils;
@@ -7,6 +8,12 @@ import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.ScreenUtils;
 import com.supermartijn642.core.gui.widget.BaseWidget;
 import com.supermartijn642.core.util.playerprofile.PlayerProfileCache;
+import net.minecraft.client.entity.player.AbstractClientPlayerEntity;
+import net.minecraft.client.renderer.BufferBuilder;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
@@ -18,11 +25,14 @@ import java.util.UUID;
  */
 public class ChunkLoaderScreen extends BaseWidget {
 
+    private static final ResourceLocation PLAYER_ARROW = new ResourceLocation("chunkloaders", "textures/gui/player_arrow.png");
+
     private final ChunkPos pos;
     private final UUID chunkLoaderOwner;
     private final int mapYLevel;
     private final int mapWidth, mapHeight;
 
+    private ChunkPos topLeftChunk;
     private String chunkLoaderOwnerName;
 
     public ChunkLoaderScreen(ChunkPos centerPos, UUID chunkLoaderOwner, int mapYLevel, int mapWidth, int mapHeight){
@@ -39,8 +49,8 @@ public class ChunkLoaderScreen extends BaseWidget {
     @Override
     protected void addWidgets(){
         // Create a new chunk grid
-        ChunkPos topLeftChunk = new ChunkPos(this.pos.x - (this.mapWidth - 1) / 2, this.pos.z - (this.mapHeight - 1) / 2);
-        this.addWidget(new ChunkGrid(6, 6, this.mapHeight, this.mapWidth, topLeftChunk, this.chunkLoaderOwner, this.mapYLevel));
+        this.topLeftChunk = new ChunkPos(this.pos.x - (this.mapWidth - 1) / 2, this.pos.z - (this.mapHeight - 1) / 2);
+        this.addWidget(new ChunkGrid(6, 6, this.mapHeight, this.mapWidth, this.topLeftChunk, this.chunkLoaderOwner, this.mapYLevel));
     }
 
     @Override
@@ -67,6 +77,7 @@ public class ChunkLoaderScreen extends BaseWidget {
     @Override
     public void renderForeground(int mouseX, int mouseY){
         super.renderForeground(mouseX, mouseY);
+        this.renderPlayerMarkers();
         // Side panel
         float panelX = this.width, panelY = this.height / 2f - 30;
         // Owner
@@ -82,5 +93,76 @@ public class ChunkLoaderScreen extends BaseWidget {
             TextComponents.translation("chunkloaders.gui.loaded_chunks.count_max", loadedCount, maxLoaded).color(loadedCount < maxLoaded ? TextFormatting.WHITE : TextFormatting.RED) :
             TextComponents.translation("chunkloaders.gui.loaded_chunks.count", loadedCount).color(TextFormatting.WHITE);
         ScreenUtils.drawStringWithShadow(loadedText.get(), panelX + 5, panelY + 44);
+    }
+
+    private void renderPlayerMarkers(){
+        PlayerEntity localPlayer = ClientUtils.getPlayer();
+        float partialTicks = ClientUtils.getMinecraft().getFrameTime();
+        double minX = this.topLeftChunk.x * 16, minZ = this.topLeftChunk.z * 16;
+        int mapBlockWidth = this.mapWidth * 16, mapBlockHeight = this.mapHeight * 16;
+
+        // Other players
+        for(PlayerEntity player : ClientUtils.getWorld().players()){
+            if(player == localPlayer || player.isInvisibleTo(localPlayer) || (player.isSpectator() && !localPlayer.isSpectator()))
+                continue;
+            double offsetX = lerp(partialTicks, player.xo, player.x) - minX;
+            double offsetZ = lerp(partialTicks, player.zo, player.z) - minZ;
+            if(offsetX < 0 || offsetX >= mapBlockWidth || offsetZ < 0 || offsetZ >= mapBlockHeight)
+                continue;
+            renderPlayerMarker(player, toScreenCoordinate(offsetX), toScreenCoordinate(offsetZ), (float)lerp(partialTicks, player.yRotO, player.yRot), true);
+        }
+
+        // Local player, clamped to the grid
+        double offsetX = Math.max(0, Math.min(lerp(partialTicks, localPlayer.xo, localPlayer.x) - minX, mapBlockWidth - 1));
+        double offsetZ = Math.max(0, Math.min(lerp(partialTicks, localPlayer.zo, localPlayer.z) - minZ, mapBlockHeight - 1));
+        renderPlayerMarker(localPlayer, toScreenCoordinate(offsetX), toScreenCoordinate(offsetZ), (float)lerp(partialTicks, localPlayer.yRotO, localPlayer.yRot), false);
+    }
+
+    private static void renderPlayerMarker(PlayerEntity player, int x, int y, float yaw, boolean translucent){
+        float alpha = translucent ? 140 / 255f : 1;
+
+        // Border
+        ScreenUtils.fillRect(x - 5, y - 5, 10, 1, 0, 0, 0, alpha);
+        ScreenUtils.fillRect(x - 5, y + 4, 10, 1, 0, 0, 0, alpha);
+        ScreenUtils.fillRect(x - 5, y - 4, 1, 8, 0, 0, 0, alpha);
+        ScreenUtils.fillRect(x + 4, y - 4, 1, 8, 0, 0, 0, alpha);
+
+        // Head
+        ScreenUtils.bindTexture(((AbstractClientPlayerEntity)player).getSkinTextureLocation());
+        drawTexture(x - 4, y - 4, 8, 8, 1 / 8f, 1 / 8f, 1 / 8f, 1 / 8f, alpha);
+
+        // Facing arrow, just outside the border
+        GlStateManager.pushMatrix();
+        GlStateManager.translatef(x, y, 0);
+        GlStateManager.rotatef(yaw + 180, 0, 0, 1);
+        GlStateManager.translatef(-2.5f, -10, 0);
+        ScreenUtils.bindTexture(PLAYER_ARROW);
+        drawTexture(0, 0, 5, 5, 0, 0, 1, 1, alpha);
+        GlStateManager.popMatrix();
+    }
+
+    private static void drawTexture(float x, float y, float width, float height, float tx, float ty, float twidth, float theight, float alpha){
+        GlStateManager.enableBlend();
+        GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuilder();
+        buffer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
+        buffer.vertex(x, y + height, 0).uv(tx, ty + theight).color(1f, 1f, 1f, alpha).endVertex();
+        buffer.vertex(x + width, y + height, 0).uv(tx + twidth, ty + theight).color(1f, 1f, 1f, alpha).endVertex();
+        buffer.vertex(x + width, y, 0).uv(tx + twidth, ty).color(1f, 1f, 1f, alpha).endVertex();
+        buffer.vertex(x, y, 0).uv(tx, ty).color(1f, 1f, 1f, alpha).endVertex();
+        tessellator.end();
+
+        GlStateManager.disableBlend();
+    }
+
+    private static double lerp(float partialTicks, double previous, double current){
+        return previous + (current - previous) * partialTicks;
+    }
+
+    private static int toScreenCoordinate(double blockOffset){
+        double chunkOffset = Math.floor(blockOffset / 16);
+        return (int)(8 + chunkOffset * 18 + blockOffset - chunkOffset * 16);
     }
 }
