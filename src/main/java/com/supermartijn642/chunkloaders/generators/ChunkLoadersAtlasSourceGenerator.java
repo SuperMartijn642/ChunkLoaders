@@ -1,6 +1,7 @@
 package com.supermartijn642.chunkloaders.generators;
 
 import com.supermartijn642.chunkloaders.screen.ChunkGridCell;
+import com.supermartijn642.chunkloaders.screen.ChunkLoaderScreen;
 import com.supermartijn642.core.generator.AtlasSourceGenerator;
 import com.supermartijn642.core.generator.ResourceCache;
 
@@ -17,6 +18,7 @@ public class ChunkLoadersAtlasSourceGenerator extends AtlasSourceGenerator {
     public void generate(){
         this.guiAtlas()
             .texture(ChunkGridCell.GRID_OVERLAY)
-            .texture(ChunkGridCell.CELL_OVERLAY);
+            .texture(ChunkGridCell.CELL_OVERLAY)
+            .texture(ChunkLoaderScreen.PLAYER_ARROW);
     }
 }
