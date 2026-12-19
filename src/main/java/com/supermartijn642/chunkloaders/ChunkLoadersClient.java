@@ -1,5 +1,6 @@
 package com.supermartijn642.chunkloaders;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.supermartijn642.chunkloaders.extensions.ChunkLoadersKeyMappingCategory;
 import com.supermartijn642.chunkloaders.screen.ChunkLoaderScreen;
 import com.supermartijn642.core.ClientUtils;
@@ -39,7 +40,7 @@ public class ChunkLoadersClient {
         e.registerCategory(category);
         //noinspection DataFlowIssue
         ((ChunkLoadersKeyMappingCategory)(Object)category).chunkloadersOverwriteLabel(TextComponents.translation("chunkloaders.keys.category").get());
-        CHUNK_LOADING_SCREEN_KEY = new KeyMapping("chunkloaders.keys.open_screen", 67/*'c'*/, category);
+        CHUNK_LOADING_SCREEN_KEY = new KeyMapping("chunkloaders.keys.open_screen", InputConstants.KEY_C, category);
         e.register(CHUNK_LOADING_SCREEN_KEY);
         NeoForge.EVENT_BUS.addListener(ChunkLoadersClient::onKey);
     }
