@@ -1,4 +1,4 @@
-// 1.19.2	2025-07-31T15:29:21.2922331	Core Lib Generators
+// 1.19.2	2026-12-20T02:14:30.2331302	Core Lib Generators
 eea9c554b62202cb5cb47d22e6e456d051b35276 data\chunkloaders\advancements\recipes\chunkloaders\advanced_chunk_loader.json
 18f93938fe68bc1b988511b2529ced5f2383f1fe assets\chunkloaders\models\item\single_chunk_loader.json
 6beeb66b7237ca0793a957e390f5cdf88e32175b assets\chunkloaders\models\item\basic_chunk_loader.json
@@ -18,7 +18,7 @@ d61de64f60732f1e52c7f2364f4996d50476a012 data\chunkloaders\advancements\recipes\
 0efccd009d1ac314acf56a81d4fd9dd257f5cfe7 assets\chunkloaders\lang\en_us.json
 5fabb1eca388b9c165f5e5fc840856a396be0fa2 data\chunkloaders\loot_tables\blocks\basic_chunk_loader.json
 5b1f66e97b3eaeb0136f74f6c845ff02eb23e5b3 data\chunkloaders\recipes\advanced_chunk_loader.json
-0d19001013ce67a181fc993f65dedbf112dd4036 data\minecraft\tags\blocks\mineable\pickaxe.json
+b878bb02892e902990f2d78488a4c35f7b8842ca data\minecraft\tags\blocks\mineable\pickaxe.json
 070ca668925439b93298ecc04eb69bcf6dd8e239 data\chunkloaders\recipes\ultimate_chunk_loader.json
 2dc55073e6c40daa0d2744e3a95b4236073c72e7 data\chunkloaders\loot_tables\blocks\advanced_chunk_loader.json
 750aa20c8c79809de9fec0b5e726a698d1cce81c data\chunkloaders\advancements\recipes\chunkloaders\single_chunk_loader.json
