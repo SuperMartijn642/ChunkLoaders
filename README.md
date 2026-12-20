@@ -45,6 +45,11 @@ Yes, feel free to use my mod in your modpack
 
 ---
 
+### AI use
+Some bug fixes and features in this mod are made with the help of AI. Every change is reviewed by me before it is released.
+
+---
+
 ### Discord
 For future content, upcoming mods, and discussion, feel free to join the SuperMartijn642 discord server!  
 [<img width='400' src='https://discord.com/assets/cb48d2a8d4991281d7a6a95d2f58195e.svg'>](https://discord.gg/QEbGyUYB2e)
