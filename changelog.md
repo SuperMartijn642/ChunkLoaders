@@ -1,3 +1,19 @@
+### Chunk Loaders 1.3.0
+- The 'doRandomTicks' config option now works: turning it off stops chunk loaders from random ticking their chunks
+- Added player markers showing position and facing to the chunk loader map and screens
+- Fixed old chunk loaders from before version 1.2 not releasing their chunks when broken
+- Fixed chunk loaders sometimes staying active after being removed
+- Fixed chunk loaders sometimes losing their selected chunks when their chunk unloads
+- Fixed mod being allowed to load on unsupported Minecraft versions
+- Fixed inactivity timeout not applying correctly when several players were last active at the same time
+- Fixed chunks staying loaded because of players who had gone inactive
+- Fixed chunks selected by operators for inactive players still getting loaded
+- Fixed chunk loader screen showing wrong owners for chunks after breaking a chunk loader
+- Fixed German, Italian and Simplified Chinese block names not being used
+- Fixed chunks staying loaded after a chunk loader radius was lowered in the config
+- Fixed chunk loaders whose block had disappeared staying registered and keeping chunks loaded
+- Fixed game freezing when opening the chunk loader screen while player profiles were being looked up
+
 ### Chunk Loaders 1.2.9
 - Players will now receive a message if their chunk loaders were disabled due to inactivity timeout since they last logged in
 - Fixed players' inactivity timeout not being reset when they log in after a server restart
