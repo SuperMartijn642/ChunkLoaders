@@ -1,4 +1,4 @@
-// 26.2	2026-07-04T16:54:59.9083289	Core Lib Generators
+// 26.2	2026-12-20T02:25:16.1489315	Core Lib Generators
 083556c8c883dd465fe54de1d8dbfe6eaa29dad8 assets/chunkloaders/blockstates/advanced_chunk_loader.json
 88f72dcca595952ec67f040c9d5f046b76fa3874 assets/chunkloaders/blockstates/basic_chunk_loader.json
 7deb9f390a7767f6679b993a0d0d6728136bb7c4 assets/chunkloaders/blockstates/single_chunk_loader.json
@@ -13,7 +13,7 @@ d1fae4b77fae6e1f369cc4d8c10f0f7d4b0cccc7 assets/chunkloaders/items/ultimate_chun
 18f93938fe68bc1b988511b2529ced5f2383f1fe assets/chunkloaders/models/item/single_chunk_loader.json
 8b628bc6571092dc2febe65ca3b39ed990899777 assets/chunkloaders/models/item/ultimate_chunk_loader.json
 0e5abdc5fd60b12b1a61b2af2588f52598f76c5d assets/minecraft/atlases/blocks.json
-0e7a4d3aea7125535830f26cc9c5009c15477dff assets/minecraft/atlases/gui.json
+3cb16ed8b92c7b74913c92f698eb53a38935a1a1 assets/minecraft/atlases/gui.json
 efca1e217cde983fca0cce7d8cffa074e436613a data/chunkloaders/advancement/recipes/advanced_chunk_loader.json
 11d6bd51cac092a06090b761a3a80e75988556f6 data/chunkloaders/advancement/recipes/basic_chunk_loader.json
 a69cff08ef35487dea162f7797c0eb7b0dc2b74d data/chunkloaders/advancement/recipes/single_chunk_loader.json
